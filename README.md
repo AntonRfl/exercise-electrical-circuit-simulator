@@ -1,2 +1,1 @@
-# review-exercise-mujoco-dynamics-simulator
-A Python-based mechanical dynamics simulation using the MuJoCo physics engine, with automated tests and Docker support.
+A Python-based DC electrical circuit simulator using NumPy, with Docker support and automated tests.
