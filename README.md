@@ -1,6 +1,6 @@
 # Electrical Circuit Simulator
 
-A simple Python application for simulating DC electrical circuits using Modified Nodal Analysis (MNA).
+A Python application for simulating DC electrical circuits using Modified Nodal Analysis (MNA).
 
 ## Features
 
