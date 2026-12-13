@@ -1,0 +1,25 @@
+
+{
+    "resistors": [
+        {
+            "name": "R1",
+            "node_a": "vin",
+            "node_b": "vout",
+            "resistance": 1000
+        },
+        {
+            "name": "R2",
+            "node_a": "vout",
+            "node_b": "GND",
+            "resistance": 2000
+        }
+    ],
+    "voltage_sources": [
+        {
+            "name": "V1",
+            "positive_node": "vin",
+            "negative_node": "GND",
+            "voltage": 9
+        }
+    ]
+}
