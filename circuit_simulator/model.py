@@ -15,6 +15,12 @@ class Resistor:
     resistance: float
 
     def __post_init__(self):
+        if not isinstance(self.name, str):
+            raise ValueError("Resistor name must be a string.")
+
+        if not isinstance(self.node_a, str) or not isinstance(self.node_b, str):
+            raise ValueError("Resistor nodes must be strings.")
+
         if not self.name.strip():
             raise ValueError("Resistor name must not be empty.")
 
@@ -38,6 +44,12 @@ class VoltageSource:
     voltage: float
 
     def __post_init__(self):
+        if not isinstance(self.name, str):
+            raise ValueError("Voltage source name must be a string.")
+
+        if not isinstance(self.positive_node, str) or not isinstance(self.negative_node, str):
+            raise ValueError("Voltage source nodes must be strings.")
+
         if not self.name.strip():
             raise ValueError("Voltage source name must not be empty.")
 

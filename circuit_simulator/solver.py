@@ -39,6 +39,36 @@ def solve_circuit(circuit: Circuit) -> SimulationResult:
     all_nodes.discard(GROUND)
     nodes = sorted(all_nodes)
 
+        # Check whether every node is connected to ground.
+    adjacency = {node: set() for node in all_nodes}
+    adjacency[GROUND] = set()
+
+    for resistor in circuit.resistors:
+        adjacency[resistor.node_a].add(resistor.node_b)
+        adjacency[resistor.node_b].add(resistor.node_a)
+
+    for source in circuit.voltage_sources:
+        adjacency[source.positive_node].add(source.negative_node)
+        adjacency[source.negative_node].add(source.positive_node)
+
+    reachable = {GROUND}
+    pending = [GROUND]
+
+    while pending:
+        current = pending.pop()
+        for neighbor in adjacency[current]:
+            if neighbor not in reachable:
+                reachable.add(neighbor)
+                pending.append(neighbor)
+
+    unreachable = sorted(set(nodes) - reachable)
+
+    if unreachable:
+        raise ValueError(
+            f"Circuit contains nodes not connected to ground: "
+            f"{', '.join(unreachable)}"
+        )
+
     node_indices = {node: index for index, node in enumerate(nodes)}
 
     node_count = len(nodes)
@@ -117,9 +147,12 @@ def solve_circuit(circuit: Circuit) -> SimulationResult:
         voltage_a = node_voltages[resistor.node_a]
         voltage_b = node_voltages[resistor.node_b]
 
-        resistor_currents[resistor.name] = (
-            voltage_a - voltage_b
-        ) / resistor.resistance
+        current = (voltage_a - voltage_b) / resistor.resistance
+
+        if not np.isfinite(current):
+            raise ValueError("The solver produced non-finite results.")
+
+        resistor_currents[resistor.name] = current
 
     # Extract voltage source currents from the solution.
     voltage_source_currents = {

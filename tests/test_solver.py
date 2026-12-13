@@ -1,4 +1,3 @@
-
 import pytest
 
 from circuit_simulator.model import Circuit, Resistor, VoltageSource
@@ -41,3 +40,44 @@ def test_voltage_source_current():
 def test_invalid_resistance():
     with pytest.raises(ValueError):
         Resistor("R1", "vin", "GND", -1000)
+
+def test_resistor_rejects_non_string_name():
+    with pytest.raises(ValueError, match="name must be a string"):
+        Resistor(123, "A", "GND", 1000)
+
+
+def test_resistor_rejects_non_string_node():
+    with pytest.raises(ValueError, match="nodes must be strings"):
+        Resistor("R1", 123, "GND", 1000)
+
+
+def test_voltage_source_rejects_non_string_name():
+    with pytest.raises(ValueError, match="name must be a string"):
+        VoltageSource(123, "A", "GND", 9)
+
+def test_solver_rejects_disconnected_nodes():
+    circuit = Circuit(
+        resistors=(
+            Resistor("R1", "A", "B", 1000),
+            Resistor("R2", "B", "C", 1000),
+            Resistor("R3", "C", "A", 1000),
+        ),
+        voltage_sources=(),
+    )
+
+    with pytest.raises(ValueError, match="not connected to ground"):
+        solve_circuit(circuit)
+
+def test_solver_rejects_non_finite_resistor_current():
+    circuit = Circuit(
+        resistors=(
+            Resistor("R1", "A", "B", 1e308),
+        ),
+        voltage_sources=(
+            VoltageSource("V1", "A", "GND", 1e308),
+            VoltageSource("V2", "B", "GND", -1e308),
+        ),
+    )
+
+    with pytest.raises(ValueError, match="non-finite results"):
+        solve_circuit(circuit)
